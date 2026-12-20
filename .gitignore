@@ -1,0 +1,13 @@
+# Local personal settings, deadlines & custom audio directory
+config.ini
+deadlines.ini
+music/
+
+# Compiled binaries & build/runtime artifacts
+*.exe
+*.pdb
+*.log
+*.bak
+bin/
+obj/
+.vs/
