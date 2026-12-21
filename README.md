@@ -1,5 +1,7 @@
 # FloatingClock — 美中双时区桌面悬浮时钟
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 轻量级纯 C# WPF Windows 桌面悬浮工具，无需安装 .NET 额外运行时或第三方依赖，直接调用系统内置 `.NET Framework 4.x` 编译器即可构建。集成**美中双时区对照**、**日期/DDL 倒计时栏**以及**支持指定耳机播放的休息闹钟**。
 
 ## 核心功能
