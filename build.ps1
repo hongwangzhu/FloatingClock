@@ -18,7 +18,9 @@ $sourceFiles = @(
     (Join-Path $PSScriptRoot "HeadphoneAudioEngine.cs"),
     (Join-Path $PSScriptRoot "NapAlarmDialogs.cs"),
     (Join-Path $PSScriptRoot "DeadlineModel.cs"),
-    (Join-Path $PSScriptRoot "DeadlineDialogs.cs")
+    (Join-Path $PSScriptRoot "DeadlineDialogs.cs"),
+    (Join-Path $PSScriptRoot "CalendarModel.cs"),
+    (Join-Path $PSScriptRoot "CalendarDialog.cs")
 )
 
 & $cscPath `

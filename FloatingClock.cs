@@ -38,6 +38,7 @@ namespace FloatingClockApp
 
         private readonly string _configPath;
         private readonly string _deadlinesPath;
+        private readonly string _holidaysPath;
         private readonly Border _cardBorder;
         private readonly TextBlock _usTimeText;
         private readonly TextBlock _usDateText;
@@ -91,13 +92,16 @@ namespace FloatingClockApp
 
         private List<DeadlineProject> _deadlines = new List<DeadlineProject>();
         private DeadlineManagerWindow _deadlineManagerWindow;
+        private CalendarWindow _calendarWindow;
         private string _lastDisplayedDeadlineId = null;
 
         public ClockWindow()
         {
             _configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.ini");
             _deadlinesPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "deadlines.ini");
+            _holidaysPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "holidays.ini");
             LoadConfig();
+            HolidayScheduleStore.LoadCustomOverrides(_holidaysPath);
             _deadlines = DeadlineStore.Load(_deadlinesPath);
 
             Title = "美中桌面悬浮时钟";
@@ -244,6 +248,13 @@ namespace FloatingClockApp
         private ContextMenu BuildContextMenu()
         {
             ContextMenu menu = new ContextMenu();
+
+            MenuItem calendarItem = new MenuItem();
+            calendarItem.Header = "日历与节假日…";
+            calendarItem.Click += delegate { OpenCalendarWindow(); };
+            menu.Items.Add(calendarItem);
+
+            menu.Items.Add(new Separator());
 
             MenuItem napMenu = new MenuItem();
             napMenu.Header = "休息耳机闹钟";
@@ -828,6 +839,54 @@ namespace FloatingClockApp
             }
         }
 
+        private void OpenCalendarWindow()
+        {
+            HolidayScheduleStore.LoadCustomOverrides(_holidaysPath);
+
+            if (_calendarWindow != null)
+            {
+                try
+                {
+                    _calendarWindow.UpdateDeadlines(_deadlines);
+                    _calendarWindow.Activate();
+                    return;
+                }
+                catch
+                {
+                    _calendarWindow = null;
+                }
+            }
+
+            CalendarWindow win = new CalendarWindow(_deadlines);
+            win.Closed += delegate
+            {
+                if (_calendarWindow == win)
+                {
+                    _calendarWindow = null;
+                }
+            };
+            _calendarWindow = win;
+            win.Show();
+            win.Activate();
+        }
+
+        private void CloseCalendarWindow()
+        {
+            CalendarWindow win = _calendarWindow;
+            _calendarWindow = null;
+            if (win != null)
+            {
+                try
+                {
+                    win.Close();
+                }
+                catch
+                {
+                    // Ignore close errors
+                }
+            }
+        }
+
         private void OpenQuickNewDeadlineEditor()
         {
             DeadlineEditorWindow editor = new DeadlineEditorWindow(null);
@@ -872,6 +931,18 @@ namespace FloatingClockApp
             }
 
             UpdateDeadlineUi();
+
+            if (_calendarWindow != null)
+            {
+                try
+                {
+                    _calendarWindow.UpdateDeadlines(_deadlines);
+                }
+                catch
+                {
+                    _calendarWindow = null;
+                }
+            }
         }
 
         internal void SetShowDeadlineBar(bool show, bool persist)
@@ -958,6 +1029,7 @@ namespace FloatingClockApp
             _audioEngine.Dispose();
             CloseRingWindow();
             CloseDeadlineManagerWindow();
+            CloseCalendarWindow();
             SaveConfig();
         }
 
